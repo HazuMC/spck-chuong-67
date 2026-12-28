@@ -2,7 +2,7 @@
 
 Bản demo website đặt vé xem phim bằng HTML, CSS và JavaScript thuần. Đặt vé thử được; đăng nhập / đăng ký chạy bằng Firebase Auth (Email, Google, số điện thoại) sau khi bạn dán key. Bộ lọc và nút nhắc lịch mới chỉ là giao diện.
 
-Xem trực tiếp: <https://spck-chuong-67.vercel.app>
+Xem trực tiếp: <https://cineverse-vn.vercel.app>
 
 ## Cách mở
 
@@ -16,7 +16,7 @@ Mở thư mục bằng VS Code, chuột phải `index.html` > **Open with Live S
    - **Email/Password**
    - **Google** (chọn Support email)
    - **Phone**, thêm số test ở **Phone numbers for testing**: `+84 912345678`, mã `123456`
-4. Ở **Authentication > Settings > Authorized domains**, thêm `127.0.0.1` nếu chưa có (Live Server mở ở địa chỉ này) hoặc mở trang bằng `http://localhost:5500`. Khi đưa lên mạng thì thêm cả tên miền đó (bản này: `spck-chuong-67.vercel.app`).
+4. Ở **Authentication > Settings > Authorized domains**, thêm `127.0.0.1` nếu chưa có (Live Server mở ở địa chỉ này) hoặc mở trang bằng `http://localhost:5500`. Khi đưa lên mạng thì thêm cả tên miền đó (bản này: `cineverse-vn.vercel.app`).
 5. Thử đăng ký, rồi xem tài khoản ở **Authentication > Users**. Đăng ký bằng Email phải bấm link xác minh trong thư thì mới đăng nhập được; trang có màn chờ và tự đăng nhập sau khi bấm link.
 
 Thư xác minh do Firebase gửi. Muốn gửi từ Gmail của mình thì điền ở **Authentication > Templates > SMTP settings** (host `smtp.gmail.com`, port `465`, `SSL`, mật khẩu ứng dụng). Không ghi mật khẩu này vào code.
