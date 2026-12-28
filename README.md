@@ -2,6 +2,8 @@
 
 Bản demo website đặt vé xem phim bằng HTML, CSS và JavaScript thuần. Đặt vé thử được; đăng nhập / đăng ký chạy bằng Firebase Auth (Email, Google, số điện thoại) sau khi bạn dán key. Bộ lọc và nút nhắc lịch mới chỉ là giao diện.
 
+Xem trực tiếp: <https://spck-chuong-67.vercel.app>
+
 ## Cách mở
 
 Mở thư mục bằng VS Code, chuột phải `index.html` > **Open with Live Server**. Không mở trực tiếp kiểu `file:///` vì trình duyệt sẽ chặn `auth.js` và đăng nhập không chạy.
@@ -14,7 +16,7 @@ Mở thư mục bằng VS Code, chuột phải `index.html` > **Open with Live S
    - **Email/Password**
    - **Google** (chọn Support email)
    - **Phone**, thêm số test ở **Phone numbers for testing**: `+84 912345678`, mã `123456`
-4. Ở **Authentication > Settings > Authorized domains**, thêm `127.0.0.1` nếu chưa có (Live Server mở ở địa chỉ này) hoặc mở trang bằng `http://localhost:5500`.
+4. Ở **Authentication > Settings > Authorized domains**, thêm `127.0.0.1` nếu chưa có (Live Server mở ở địa chỉ này) hoặc mở trang bằng `http://localhost:5500`. Khi đưa lên mạng thì thêm cả tên miền đó (bản này: `spck-chuong-67.vercel.app`).
 5. Gửi thư xác minh từ Gmail (không bắt buộc, bỏ qua thì Firebase gửi từ địa chỉ của nó): tạo **mật khẩu ứng dụng** ở <https://myaccount.google.com/apppasswords>, rồi vào **Authentication > Templates > SMTP settings**, bật Enable và điền:
    - Sender address và Username: Gmail của bạn
    - Host `smtp.gmail.com`, port `465`, security mode `SSL`
