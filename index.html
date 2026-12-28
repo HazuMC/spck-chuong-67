@@ -163,14 +163,17 @@
       #btn-switch, .otp-links button { justify-self: start; font-size: .875rem; text-decoration: underline; text-underline-offset: 4px; }
       .otp-links { display: flex; justify-content: space-between; }
       #otp { font-size: 1.5rem; letter-spacing: .4em; text-align: center; }
+      #mail-view { display: grid; gap: .75rem; }
+      #mail-target { overflow-wrap: anywhere; }
       #auth-box:not([data-view="otp"]) #otp-form,
-      #auth-box[data-view="otp"] :is(#email-form, #phone-form, #btn-switch, #btn-google, hr) { display: none; }
+      #auth-box:not([data-view="mail"]) #mail-view,
+      #auth-box:not([data-view="form"]) :is(#email-form, #phone-form, #btn-switch, #btn-google, hr) { display: none; }
       #msg { min-height: 1.5rem; font-size: .875rem; color: var(--color-lamp); }
       @media (max-width: 40rem) { header .auth-nav button { padding: .5rem .625rem; font-size: .8125rem; } #user-name { min-width: 0; } header > div { gap: .75rem !important; } header .display { font-size: 1.4rem; } }
     </style>
 
     <!-- Khung Đăng nhập / Đăng ký: Email, Google, số điện thoại -->
-    <div id="auth-box" role="dialog" aria-modal="true" aria-labelledby="form-title" data-mode="login" hidden>
+    <div id="auth-box" role="dialog" aria-modal="true" aria-labelledby="form-title" data-mode="login" data-view="form" hidden>
       <div class="auth-card">
         <h2 id="form-title" class="text-xl font-semibold">Đăng nhập</h2>
         <button type="button" id="btn-close-auth" aria-label="Đóng">×</button>
@@ -191,7 +194,7 @@
 
         <!-- Màn nhập mã OTP: hiện thay cho các phần trên khi data-view="otp" -->
         <form id="otp-form">
-          <p>Mã 6 số đã gửi tới <strong id="otp-target"></strong>. <span id="otp-hint"></span></p>
+          <p>Mã 6 số đã gửi tới <strong id="otp-target"></strong>.</p>
           <label>Mã OTP <input id="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required /></label>
           <button id="btn-verify-otp" class="btn-primary">Xác nhận</button>
           <div class="otp-links">
@@ -199,6 +202,15 @@
             <button type="button" id="btn-otp-resend">Gửi lại mã</button>
           </div>
         </form>
+        <!-- Màn chờ xác minh email: hiện khi data-view="mail" -->
+        <div id="mail-view">
+          <p>Link xác minh đã gửi tới <strong id="mail-target"></strong>. Bấm link trong thư, trang này sẽ tự đăng nhập.</p>
+          <p>Không thấy thư thì xem cả mục Spam.</p>
+          <div class="otp-links">
+            <button type="button" id="btn-mail-back">Quay lại</button>
+            <button type="button" id="btn-mail-resend">Gửi lại link</button>
+          </div>
+        </div>
         <div id="recaptcha-container"></div>
         <p id="msg" role="status">Đăng nhập chưa chạy được: hãy mở trang bằng Live Server, không mở trực tiếp file.</p>
       </div>
@@ -224,8 +236,8 @@
           page.forEach((el) => (el.inert = open))
         }
         const openAuth = (mode) => (e) => { opener = e.currentTarget; setMode(mode); show(true); $('email').focus() }
-        window.showOtp = () => { box.dataset.view = 'otp'; $('form-title').textContent = 'Nhập mã OTP'; $('otp').value = ''; $('otp').focus() }
-        $('btn-otp-back').onclick = () => { setMode(box.dataset.mode); $('msg').textContent = '' }
+        window.showView = (view, title) => { box.dataset.view = view; $('form-title').textContent = title }
+        $('btn-otp-back').onclick = $('btn-mail-back').onclick = () => { setMode(box.dataset.mode); $('msg').textContent = '' }
         window.closeAuth = () => { if (!box.hidden) { show(false); opener?.focus() } }
         $('btn-show-login').onclick = openAuth('login')
         $('btn-google-header').onclick = openAuth('login') // auth.js thay bằng đăng nhập Google khi tải được

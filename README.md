@@ -17,18 +17,9 @@ Mở thư mục bằng VS Code, chuột phải `index.html` > **Open with Live S
    - **Google** (chọn Support email)
    - **Phone**, thêm số test ở **Phone numbers for testing**: `+84 912345678`, mã `123456`
 4. Ở **Authentication > Settings > Authorized domains**, thêm `127.0.0.1` nếu chưa có (Live Server mở ở địa chỉ này) hoặc mở trang bằng `http://localhost:5500`. Khi đưa lên mạng thì thêm cả tên miền đó (bản này: `spck-chuong-67.vercel.app`).
-5. Thử đăng ký, rồi xem tài khoản ở **Authentication > Users**.
+5. Thử đăng ký, rồi xem tài khoản ở **Authentication > Users**. Đăng ký bằng Email phải bấm link xác minh trong thư thì mới đăng nhập được; trang có màn chờ và tự đăng nhập sau khi bấm link.
 
-## Gửi mã OTP qua email
-
-Firebase không có OTP qua email, nên hai hàm trong `api/` chạy trên Vercel lo việc này: `send-otp` gửi mã 6 số qua SMTP Gmail (hiệu lực 10 phút), `verify-otp` kiểm tra mã. Nhập đúng mã thì trang mới tạo tài khoản Firebase.
-
-Cần 2 biến môi trường trên Vercel, **không ghi vào code**:
-
-- `GMAIL_USER`: địa chỉ Gmail dùng để gửi
-- `GMAIL_APP_PASSWORD`: mật khẩu ứng dụng, tạo ở <https://myaccount.google.com/apppasswords>
-
-Thêm bằng `vercel env add TÊN_BIẾN production`, xong thì `vercel deploy --prod`. Chạy thử phần máy chủ: `npm install` rồi `npm test` (không gửi thư thật).
+Thư xác minh do Firebase gửi. Muốn gửi từ Gmail của mình thì điền ở **Authentication > Templates > SMTP settings** (host `smtp.gmail.com`, port `465`, `SSL`, mật khẩu ứng dụng). Không ghi mật khẩu này vào code.
 
 ## Cấu trúc thư mục
 
@@ -37,9 +28,6 @@ skibadituilut/
 ├── index.html           # Trang: HTML, CSS, phần đặt vé
 ├── firebase-config.js   # Dán key Firebase vào đây
 ├── auth.js              # Đăng nhập / đăng ký / đăng xuất
-├── api/                 # Hàm Vercel gửi và kiểm tra mã OTP
-├── test/                # Kiểm thử cho api/
-├── package.json         # Khai báo nodemailer cho api/
 └── images/
     ├── products/     # Ảnh bắp nước (Unsplash)
     ├── posters/      # Poster phim (TMDB)
