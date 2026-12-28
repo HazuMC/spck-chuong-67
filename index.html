@@ -160,7 +160,11 @@
       .auth-card hr { border-color: rgb(255 255 255 / .1); }
       .auth-card button { cursor: pointer; }
       #btn-close-auth { position: absolute; top: .75rem; right: .75rem; width: 2.25rem; height: 2.25rem; font-size: 1.5rem; line-height: 1; }
-      #btn-switch { justify-self: start; font-size: .875rem; text-decoration: underline; text-underline-offset: 4px; }
+      #btn-switch, .otp-links button { justify-self: start; font-size: .875rem; text-decoration: underline; text-underline-offset: 4px; }
+      .otp-links { display: flex; justify-content: space-between; }
+      #otp { font-size: 1.5rem; letter-spacing: .4em; text-align: center; }
+      #auth-box:not([data-view="otp"]) #otp-form,
+      #auth-box[data-view="otp"] :is(#email-form, #phone-form, #btn-switch, #btn-google, hr) { display: none; }
       #msg { min-height: 1.5rem; font-size: .875rem; color: var(--color-lamp); }
       @media (max-width: 40rem) { header .auth-nav button { padding: .5rem .625rem; font-size: .8125rem; } #user-name { min-width: 0; } header > div { gap: .75rem !important; } header .display { font-size: 1.4rem; } }
     </style>
@@ -184,9 +188,16 @@
           <label>Số điện thoại <input id="phone" type="tel" autocomplete="tel" placeholder="0912345678" required /></label>
           <button id="btn-send-otp" class="btn-ghost">Gửi mã OTP</button>
         </form>
-        <form id="otp-form" hidden>
-          <label>Mã OTP (6 số) <input id="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required /></label>
-          <button id="btn-verify-otp" class="btn-primary">Xác nhận OTP</button>
+
+        <!-- Màn nhập mã OTP: hiện thay cho các phần trên khi data-view="otp" -->
+        <form id="otp-form">
+          <p>Mã 6 số đã gửi tới <strong id="otp-target"></strong>. <span id="otp-hint"></span></p>
+          <label>Mã OTP <input id="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required /></label>
+          <button id="btn-verify-otp" class="btn-primary">Xác nhận</button>
+          <div class="otp-links">
+            <button type="button" id="btn-otp-back">Quay lại</button>
+            <button type="button" id="btn-otp-resend">Gửi lại mã</button>
+          </div>
         </form>
         <div id="recaptcha-container"></div>
         <p id="msg" role="status">Đăng nhập chưa chạy được: hãy mở trang bằng Live Server, không mở trực tiếp file.</p>
@@ -202,6 +213,7 @@
         const setMode = (mode) => {
           const reg = mode === 'register'
           box.dataset.mode = mode
+          box.dataset.view = 'form'
           $('form-title').textContent = $('btn-email').textContent = reg ? 'Đăng ký' : 'Đăng nhập'
           $('btn-switch').textContent = reg ? 'Đã có tài khoản? Đăng nhập' : 'Chưa có tài khoản? Đăng ký'
           $('password').autocomplete = reg ? 'new-password' : 'current-password'
@@ -212,6 +224,8 @@
           page.forEach((el) => (el.inert = open))
         }
         const openAuth = (mode) => (e) => { opener = e.currentTarget; setMode(mode); show(true); $('email').focus() }
+        window.showOtp = () => { box.dataset.view = 'otp'; $('form-title').textContent = 'Nhập mã OTP'; $('otp').value = ''; $('otp').focus() }
+        $('btn-otp-back').onclick = () => { setMode(box.dataset.mode); $('msg').textContent = '' }
         window.closeAuth = () => { if (!box.hidden) { show(false); opener?.focus() } }
         $('btn-show-login').onclick = openAuth('login')
         $('btn-google-header').onclick = openAuth('login') // auth.js thay bằng đăng nhập Google khi tải được

@@ -17,11 +17,18 @@ Mở thư mục bằng VS Code, chuột phải `index.html` > **Open with Live S
    - **Google** (chọn Support email)
    - **Phone**, thêm số test ở **Phone numbers for testing**: `+84 912345678`, mã `123456`
 4. Ở **Authentication > Settings > Authorized domains**, thêm `127.0.0.1` nếu chưa có (Live Server mở ở địa chỉ này) hoặc mở trang bằng `http://localhost:5500`. Khi đưa lên mạng thì thêm cả tên miền đó (bản này: `spck-chuong-67.vercel.app`).
-5. Gửi thư xác minh từ Gmail (không bắt buộc, bỏ qua thì Firebase gửi từ địa chỉ của nó): tạo **mật khẩu ứng dụng** ở <https://myaccount.google.com/apppasswords>, rồi vào **Authentication > Templates > SMTP settings**, bật Enable và điền:
-   - Sender address và Username: Gmail của bạn
-   - Host `smtp.gmail.com`, port `465`, security mode `SSL`
-   - Password: mật khẩu ứng dụng 16 ký tự. Chỉ nhập ở đây, **không ghi vào code** và không đưa lên GitHub.
-6. Thử đăng ký. Tài khoản Email phải bấm link trong thư xác minh thì mới đăng nhập được; đăng nhập khi chưa xác minh thì trang gửi lại link. Xem tài khoản ở **Authentication > Users**.
+5. Thử đăng ký, rồi xem tài khoản ở **Authentication > Users**.
+
+## Gửi mã OTP qua email
+
+Firebase không có OTP qua email, nên hai hàm trong `api/` chạy trên Vercel lo việc này: `send-otp` gửi mã 6 số qua SMTP Gmail (hiệu lực 10 phút), `verify-otp` kiểm tra mã. Nhập đúng mã thì trang mới tạo tài khoản Firebase.
+
+Cần 2 biến môi trường trên Vercel, **không ghi vào code**:
+
+- `GMAIL_USER`: địa chỉ Gmail dùng để gửi
+- `GMAIL_APP_PASSWORD`: mật khẩu ứng dụng, tạo ở <https://myaccount.google.com/apppasswords>
+
+Thêm bằng `vercel env add TÊN_BIẾN production`, xong thì `vercel deploy --prod`. Chạy thử phần máy chủ: `npm install` rồi `npm test` (không gửi thư thật).
 
 ## Cấu trúc thư mục
 
@@ -30,6 +37,9 @@ skibadituilut/
 ├── index.html           # Trang: HTML, CSS, phần đặt vé
 ├── firebase-config.js   # Dán key Firebase vào đây
 ├── auth.js              # Đăng nhập / đăng ký / đăng xuất
+├── api/                 # Hàm Vercel gửi và kiểm tra mã OTP
+├── test/                # Kiểm thử cho api/
+├── package.json         # Khai báo nodemailer cho api/
 └── images/
     ├── products/     # Ảnh bắp nước (Unsplash)
     ├── posters/      # Poster phim (TMDB)

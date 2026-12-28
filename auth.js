@@ -3,7 +3,6 @@ import { auth } from "./firebase-config.js";
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
-  sendEmailVerification,
   GoogleAuthProvider,
   signInWithPopup,
   RecaptchaVerifier,
@@ -49,36 +48,68 @@ async function run(action) {
   try {
     msg.textContent = (await action()) || "";
   } catch (err) {
-    msg.textContent = ERRORS[err.code] || "Lỗi: " + (err.code || err.message);
+    msg.textContent = ERRORS[err.code] || (err.code ? "Lỗi: " + err.code : err.message);
   } finally {
     buttons.forEach((b) => (b.disabled = false));
   }
 }
 
-// Tài khoản Email/Mật khẩu chưa bấm link xác minh thì chưa được coi là đã đăng nhập.
-const needsVerify = (user) => !user.emailVerified && user.providerData.every((p) => p.providerId === "password");
+// Hàm gửi mail chạy trên Vercel, Live Server không có nên gọi sang trang đã deploy.
+const API = location.hostname.endsWith(".vercel.app") ? "" : "https://spck-chuong-67.vercel.app";
+
+async function api(name, body) {
+  const res = await fetch(`${API}/api/${name}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  }).catch(() => null);
+  const data = await res?.json().catch(() => null);
+  if (!res?.ok) throw new Error(data?.error || "Không kết nối được máy chủ gửi mã.");
+  return data;
+}
+
+// Màn nhập OTP dùng chung cho Email và SĐT: { send, confirm } là cách gửi và cách kiểm tra mã.
+let otpStep = null;
+async function startOtp(target, hint, step) {
+  await step.send();
+  otpStep = step;
+  $("otp-target").textContent = target;
+  $("otp-hint").textContent = hint;
+  window.showOtp();
+}
+
+$("otp-form").onsubmit = (e) => {
+  e.preventDefault();
+  run(() => otpStep.confirm($("otp").value));
+};
+$("btn-otp-resend").onclick = () =>
+  run(async () => {
+    await otpStep.send();
+    return "Đã gửi lại mã. Hãy dùng mã mới nhất.";
+  });
 
 // 1 + 2. ĐĂNG KÝ / ĐĂNG NHẬP BẰNG EMAIL & MẬT KHẨU
-$("email-form").onsubmit = async (e) => {
+// Đăng ký: gửi mã tới email, nhập đúng mã rồi mới tạo tài khoản.
+$("email-form").onsubmit = (e) => {
   e.preventDefault();
-  const registering = box.dataset.mode === "register";
-  const submit = registering ? createUserWithEmailAndPassword : signInWithEmailAndPassword;
-  let registered = false;
-  await run(async () => {
-    const { user } = await submit(auth, $("email").value.trim(), $("password").value);
-    registered = registering;
-    if (!needsVerify(user)) return;
-    try {
-      await sendEmailVerification(user);
-    } catch (err) {
-      if (err.code !== "auth/too-many-requests") throw err;
-      return "Email chưa xác minh. Hãy mở link trong thư đã gửi trước đó (xem cả mục Spam).";
-    } finally {
-      await signOut(auth);
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  run(async () => {
+    if (box.dataset.mode === "login") {
+      await signInWithEmailAndPassword(auth, email, password);
+      return;
     }
-    return `Đã gửi link xác minh tới ${user.email}. Mở email (xem cả mục Spam), bấm link rồi đăng nhập.`;
+    let token;
+    await startOtp(email, "Không thấy thì xem cả mục Spam.", {
+      send: async () => {
+        token = (await api("send-otp", { email })).token;
+      },
+      confirm: async (code) => {
+        await api("verify-otp", { email, code, token });
+        await createUserWithEmailAndPassword(auth, email, password);
+      }
+    });
   });
-  if (registered) $("btn-switch").click(); // đăng ký xong thì chuyển sang form Đăng nhập
 };
 
 // 3. ĐĂNG NHẬP BẰNG GOOGLE
@@ -93,46 +124,36 @@ $("btn-google-header").onclick = async () => {
 };
 
 // 4. ĐĂNG NHẬP BẰNG SỐ ĐIỆN THOẠI (OTP)
-let confirmationResult = null;
-let recaptcha = null;
-
 $("phone-form").onsubmit = (e) => {
   e.preventDefault();
-  run(async () => {
-    const phone = $("phone").value.replace(/[\s.-]/g, "").replace(/^0/, "+84");
-    recaptcha ??= new RecaptchaVerifier(auth, "recaptcha-container", { size: "invisible" });
-    try {
-      confirmationResult = await signInWithPhoneNumber(auth, phone, recaptcha);
-    } catch (err) {
-      recaptcha.clear(); // reCAPTCHA chỉ dùng được một lần, lỗi thì phải tạo lại
-      recaptcha = null;
-      throw err;
-    }
-    $("otp-form").hidden = false;
-    return "Đã gửi OTP! Hãy nhập mã xác nhận.";
-  });
-};
-
-$("otp-form").onsubmit = (e) => {
-  e.preventDefault();
-  run(async () => {
-    await confirmationResult.confirm($("otp").value.trim());
-  });
+  const phone = $("phone").value.replace(/[\s.-]/g, "").replace(/^0/, "+84");
+  let confirmationResult;
+  run(() =>
+    startOtp(phone, "", {
+      send: async () => {
+        // reCAPTCHA chỉ dùng được một lần, nên mỗi lần gửi tạo một ô mới.
+        const slot = document.createElement("div");
+        $("recaptcha-container").replaceChildren(slot);
+        confirmationResult = await signInWithPhoneNumber(auth, phone, new RecaptchaVerifier(auth, slot, { size: "invisible" }));
+      },
+      confirm: async (code) => {
+        await confirmationResult.confirm(code);
+      }
+    })
+  );
 };
 
 // 5. ĐĂNG XUẤT & TỰ ĐỔI NÚT TRÊN HEADER
 $("btn-logout").onclick = () => signOut(auth);
 
 if (auth) {
-  auth.languageCode = "vi"; // email xác minh và SMS bằng tiếng Việt
-  onAuthStateChanged(auth, (current) => {
-    const user = current && !needsVerify(current) ? current : null;
+  auth.languageCode = "vi"; // SMS và cửa sổ Google bằng tiếng Việt
+  onAuthStateChanged(auth, (user) => {
     $("guest-btns").hidden = Boolean(user);
     $("user-box").hidden = !user;
     $("user-name").textContent = user ? user.displayName || user.email || user.phoneNumber : "";
     if (user) {
       $("password").value = $("otp").value = "";
-      $("otp-form").hidden = true;
       window.closeAuth();
     }
   });
